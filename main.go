@@ -599,6 +599,9 @@ func main() {
 	// Cleanup when app exits
 	log.Println("Shutting down...")
 
+	// Stop email scheduler
+	h.StopEmailScheduler()
+
 	// Stop background tasks first
 	bgCancel()
 	// Give some time for tasks to finish

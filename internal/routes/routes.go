@@ -55,6 +55,7 @@ func RegisterAPIRoutesWithConfig(mux *http.ServeMux, h *core.Handler, cfg Config
 	registerAIRoutes(mux, h)
 	registerSettingsRoutes(mux, h)
 	registerOtherRoutes(mux, h)
+	registerEmailRoutes(mux, h)
 }
 
 // WrapWithMiddleware wraps an http.Handler with the standard middleware chain.

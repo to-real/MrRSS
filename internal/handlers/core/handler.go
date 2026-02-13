@@ -61,6 +61,7 @@ type Handler struct {
 	App               interface{}         // Wails app instance for browser integration (interface{} to avoid import in server mode)
 	ContentCache      *cache.ContentCache // Cache for article content
 	Stats             *statistics.Service // Statistics tracking service
+	EmailScheduler    *svc.EmailSchedulerService // Email digest scheduler
 
 	// Discovery state tracking for polling-based progress
 	DiscoveryMu          sync.RWMutex
@@ -83,6 +84,7 @@ func NewHandler(db *database.DB, fetcher *feed.Fetcher, translator translation.T
 		DiscoveryService:  registry.DiscoveryService(),
 		ContentCache:      registry.ContentCache(),
 		Stats:             registry.Stats(),
+		EmailScheduler:    svc.NewEmailSchedulerService(db),
 	}
 
 	return h

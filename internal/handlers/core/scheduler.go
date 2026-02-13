@@ -35,6 +35,9 @@ func (h *Handler) StartBackgroundScheduler(ctx context.Context) {
 		}
 	}()
 
+	// Start email scheduler
+	h.startEmailScheduler(ctx)
+
 	// Start the scheduler based on refresh mode
 	refreshMode, _ := h.DB.GetSetting("refresh_mode")
 
@@ -312,3 +315,26 @@ func (h *Handler) cleanupMediaCache() {
 		log.Printf("Media cache cleanup: removed %d files to stay under size limit", sizeCount)
 	}
 }
+
+// startEmailScheduler starts the email digest scheduler.
+// Logs errors if configuration is invalid but doesn't prevent app startup.
+func (h *Handler) startEmailScheduler(ctx context.Context) {
+	if h.EmailScheduler == nil {
+		log.Println("Email scheduler not initialized, skipping")
+		return
+	}
+
+	if err := h.EmailScheduler.Start(ctx); err != nil {
+		// Log error but don't prevent app startup
+		log.Printf("Failed to start email scheduler: %v", err)
+	}
+}
+
+// StopEmailScheduler stops the email digest scheduler.
+// Should be called during application shutdown.
+func (h *Handler) StopEmailScheduler() {
+	if h.EmailScheduler != nil {
+		h.EmailScheduler.Stop()
+	}
+}
+

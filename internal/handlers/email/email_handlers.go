@@ -116,7 +116,7 @@ func handlePostEmailConfig(h *core.Handler, w http.ResponseWriter, r *http.Reque
 // HandleTestEmail sends a test email to verify configuration
 //
 // POST /api/email/test
-func HandleTestEmail(h *core.Handler, w http.ResponseWriter, r *http.Request, sender emailpkg.Sender) {
+func HandleTestEmail(h *core.Handler, w http.ResponseWriter, r *http.Request) {
 	// Load current email configuration
 	cfg, err := emailpkg.LoadConfig(h.DB)
 	if err != nil {
@@ -129,6 +129,18 @@ func HandleTestEmail(h *core.Handler, w http.ResponseWriter, r *http.Request, se
 	if err := cfg.Validate(); err != nil {
 		log.Printf("Email configuration validation failed: %v", err)
 		response.Error(w, err, http.StatusBadRequest)
+		return
+	}
+
+	// Create appropriate sender based on provider
+	var sender emailpkg.Sender
+	switch cfg.Provider {
+	case "smtp":
+		sender = emailpkg.NewSMTPSender(cfg.SMTPHost, cfg.SMTPPort, cfg.SMTPUsername, cfg.SMTPPassword)
+	case "resend":
+		sender = emailpkg.NewResendSender(cfg.ResendAPIKey, cfg.ResendFromEmail)
+	default:
+		response.Error(w, fmt.Errorf("unknown email provider: %s", cfg.Provider), http.StatusBadRequest)
 		return
 	}
 

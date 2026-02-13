@@ -50,6 +50,16 @@ type Defaults struct {
 	CustomTranslationName         string `json:"custom_translation_name"`
 	CustomTranslationResponsePath string `json:"custom_translation_response_path"`
 	CustomTranslationTimeout      int    `json:"custom_translation_timeout"`
+	EmailAddress                  string `json:"email_address"`
+	EmailEnabled                  bool   `json:"email_enabled"`
+	EmailProvider                 string `json:"email_provider"`
+	EmailScheduleTime             string `json:"email_schedule_time"`
+	ResendAPIKey                 string `json:"resend_api_key"`
+	ResendFromEmail               string `json:"resend_from_email"`
+	SMTPHost                     string `json:"smtp_host"`
+	SMTPPassword                 string `json:"smtp_password"`
+	SMTPPort                     string `json:"smtp_port"`
+	SMTPUsername                 string `json:"smtp_username"`
 	DeeplAPIKey                   string `json:"deepl_api_key"`
 	DeeplEndpoint                 string `json:"deepl_endpoint"`
 	DefaultViewMode               string `json:"default_view_mode"`
@@ -200,6 +210,14 @@ func GetString(key string) string {
 		return defaults.CustomTranslationResponsePath
 	case "custom_translation_timeout":
 		return strconv.Itoa(defaults.CustomTranslationTimeout)
+	case "email_address":
+		return defaults.EmailAddress
+	case "email_enabled":
+		return strconv.FormatBool(defaults.EmailEnabled)
+	case "email_provider":
+		return defaults.EmailProvider
+	case "email_schedule_time":
+		return defaults.EmailScheduleTime
 	case "deepl_api_key":
 		return defaults.DeeplAPIKey
 	case "deepl_endpoint":
@@ -234,6 +252,10 @@ func GetString(key string) string {
 		return strconv.FormatBool(defaults.ImageGalleryEnabled)
 	case "language":
 		return defaults.Language
+	case "resend_api_key":
+		return defaults.ResendAPIKey
+	case "resend_from_email":
+		return defaults.ResendFromEmail
 	case "last_global_refresh":
 		return defaults.LastGlobalRefresh
 	case "last_network_test":
@@ -300,10 +322,18 @@ func GetString(key string) string {
 		return defaults.Shortcuts
 	case "shortcuts_enabled":
 		return strconv.FormatBool(defaults.ShortcutsEnabled)
+	case "smtp_host":
+		return defaults.SMTPHost
 	case "show_article_preview_images":
 		return strconv.FormatBool(defaults.ShowArticlePreviewImages)
 	case "show_hidden_articles":
 		return strconv.FormatBool(defaults.ShowHiddenArticles)
+	case "smtp_port":
+		return defaults.SMTPPort
+	case "smtp_password":
+		return defaults.SMTPPassword
+	case "smtp_username":
+		return defaults.SMTPUsername
 	case "startup_on_boot":
 		return strconv.FormatBool(defaults.StartupOnBoot)
 	case "summary_enabled":

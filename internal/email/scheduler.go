@@ -10,11 +10,6 @@ import (
 	"time"
 )
 
-// ArticleFetcher defines interface for fetching articles for digest.
-type ArticleFetcher interface {
-	GetArticlesForDigest(startDate, endDate time.Time) ([]ArticleDigest, error)
-}
-
 // Scheduler handles daily email scheduling.
 type Scheduler struct {
 	config         *Config

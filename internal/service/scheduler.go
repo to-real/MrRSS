@@ -9,6 +9,7 @@ import (
 	"log"
 	"sync"
 
+	"MrRSS/internal/database"
 	"MrRSS/internal/email"
 )
 
@@ -17,14 +18,16 @@ type EmailSchedulerService struct {
 	mu              sync.RWMutex
 	scheduler       *email.Scheduler
 	db              email.DBInterface
+	dbImpl          *database.DB // Actual database for article fetching
 	articleFetcher  email.ArticleFetcher
 	running         bool
 }
 
 // NewEmailSchedulerService creates a new email scheduler service.
-func NewEmailSchedulerService(db email.DBInterface) *EmailSchedulerService {
+func NewEmailSchedulerService(db *database.DB) *EmailSchedulerService {
 	return &EmailSchedulerService{
-		db: db,
+		db:     db,
+		dbImpl:  db,
 	}
 }
 
@@ -74,7 +77,7 @@ func (s *EmailSchedulerService) Start(ctx context.Context) error {
 	// Create article fetcher if not already set
 	if s.articleFetcher == nil {
 		// Use the database as article fetcher
-		s.articleFetcher = email.NewArticleFetcherAdapter(s.db)
+		s.articleFetcher = email.NewArticleFetcherAdapter(s.dbImpl)
 	}
 
 	// Create and start scheduler

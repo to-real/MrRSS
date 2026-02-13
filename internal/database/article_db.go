@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"MrRSS/internal/email"
 	"MrRSS/internal/models"
 	"MrRSS/internal/utils/urlutil"
 )
@@ -318,4 +319,68 @@ func (db *DB) GetArticleIDByUniqueID(title string, feedID int64, publishedAt tim
 		return 0, err
 	}
 	return id, nil
+}
+
+// GetArticlesForDigest retrieves articles for email digest within a date range.
+// Returns articles with FeedTitle, Title, TranslatedTitle, URL, PublishedAt, and Summary.
+// Groups by feed and includes translated titles and summaries.
+// This method returns email.ArticleDigest type for use with the email digest system.
+func (db *DB) GetArticlesForDigest(startDate, endDate time.Time) ([]email.ArticleDigest, error) {
+	db.WaitForReady()
+
+	query := `
+		SELECT
+			a.title,
+			a.translated_title,
+			a.url,
+			a.published_at,
+			a.summary,
+			f.title as feed_title
+		FROM articles a
+		INNER JOIN feeds f ON a.feed_id = f.id
+		WHERE a.published_at >= ? AND a.published_at < ?
+			AND a.is_hidden = 0
+		ORDER BY a.published_at DESC
+	`
+
+	rows, err := db.Query(query, startDate.Format(time.RFC3339), endDate.Format(time.RFC3339))
+	if err != nil {
+		return nil, fmt.Errorf("failed to query articles for digest: %w", err)
+	}
+	defer rows.Close()
+
+	var articles []email.ArticleDigest
+	for rows.Next() {
+		var article email.ArticleDigest
+		var publishedAt sql.NullTime
+		var summary sql.NullString
+		var translatedTitle sql.NullString
+
+		err := rows.Scan(
+			&article.Title,
+			&translatedTitle,
+			&article.URL,
+			&publishedAt,
+			&summary,
+			&article.FeedTitle,
+		)
+
+		if err != nil {
+			return nil, fmt.Errorf("failed to scan article: %w", err)
+		}
+
+		if publishedAt.Valid {
+			article.PublishedAt = publishedAt.Time
+		}
+		article.Summary = summary.String
+		article.TranslatedTitle = translatedTitle.String
+
+		articles = append(articles, article)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("error iterating articles: %w", err)
+	}
+
+	return articles, nil
 }

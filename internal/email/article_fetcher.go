@@ -6,78 +6,46 @@ package email
 import (
 	"fmt"
 	"time"
-
-	"MrRSS/internal/models"
 )
 
-// DBArticleFetcher defines the interface for fetching articles from the database.
+// ArticleFetcher defines the interface for fetching articles for digest.
+type ArticleFetcher interface {
+	GetArticlesForDigest(startDate, endDate time.Time) ([]ArticleDigest, error)
+}
+
+// DBFetcher defines the interface for fetching articles from the database.
 // This is a subset of database.DB methods needed for email digest.
-type DBArticleFetcher interface {
-	// GetArticlesForDigest retrieves articles published between start and end dates.
-	// Returns articles with feed information for email digest.
-	GetArticlesForDigest(start, end time.Time) ([]DigestArticle, error)
+// Using an interface avoids circular import between email and database packages.
+type DBFetcher interface {
+	GetArticlesForDigest(start, end time.Time) ([]ArticleDigest, error)
 }
 
-// DigestArticle represents an article from the database suitable for digest.
-type DigestArticle struct {
-	ID             int64
-	FeedID         int64
-	FeedTitle      string
-	Title           string
-	TranslatedTitle string
-	TranslatedFirst string
-	Summary         string
-	URL             string
-	PublishedAt     time.Time
-	Author          string
+// DatabaseArticleFetcher implements ArticleFetcher interface using database.
+type DatabaseArticleFetcher struct {
+	db DBFetcher
 }
 
-// ArticleFetcherAdapter adapts database.ArticleFetcher to email.ArticleFetcher.
-type ArticleFetcherAdapter struct {
-	fetcher DBArticleFetcher
-}
-
-// NewArticleFetcherAdapter creates a new adapter for digest article fetching.
-func NewArticleFetcherAdapter(fetcher DBArticleFetcher) *ArticleFetcherAdapter {
-	return &ArticleFetcherAdapter{
-		fetcher: fetcher,
+// NewDatabaseArticleFetcher creates a new DatabaseArticleFetcher.
+func NewDatabaseArticleFetcher(db DBFetcher) *DatabaseArticleFetcher {
+	return &DatabaseArticleFetcher{
+		db: db,
 	}
 }
 
-// GetArticlesForDigest fetches articles for digest using the database fetcher.
-func (a *ArticleFetcherAdapter) GetArticlesForDigest(startDate, endDate time.Time) ([]ArticleDigest, error) {
-	articles, err := a.fetcher.GetArticlesForDigest(startDate, endDate)
+// GetArticlesForDigest fetches articles for digest using the database.
+func (f *DatabaseArticleFetcher) GetArticlesForDigest(startDate, endDate time.Time) ([]ArticleDigest, error) {
+	articles, err := f.db.GetArticlesForDigest(startDate, endDate)
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch articles from database: %w", err)
 	}
-
-	// Convert database articles to email digest format
-	result := make([]ArticleDigest, len(articles))
-	for i, a := range articles {
-		result[i] = ArticleDigest{
-			FeedTitle:       a.FeedTitle,
-			Title:            a.Title,
-			TranslatedTitle:   a.TranslatedTitle,
-			TranslatedFirst:   a.TranslatedFirst,
-			Summary:          a.Summary,
-			URL:              a.URL,
-			PublishedAt:       a.PublishedAt,
-		}
-	}
-
-	return result, nil
+	return articles, nil
 }
 
-// ToArticleDigest converts a models.Article to ArticleDigest.
-// This is useful when articles come from other sources.
-func ToArticleDigest(article models.Article, feedTitle string) ArticleDigest {
-	return ArticleDigest{
-		FeedTitle:       feedTitle,
-		Title:            article.Title,
-		TranslatedTitle:   article.TranslatedTitle,
-		TranslatedFirst:   article.Summary, // Use summary as translated first paragraph
-		Summary:          article.Summary,
-		URL:              article.URL,
-		PublishedAt:       article.PublishedAt,
-	}
+// ArticleFetcherAdapter is an alias for DatabaseArticleFetcher for backward compatibility.
+type ArticleFetcherAdapter = DatabaseArticleFetcher
+
+// NewArticleFetcherAdapter creates a new adapter for digest article fetching.
+// This is a convenience function that wraps any DBFetcher.
+func NewArticleFetcherAdapter(db DBFetcher) *DatabaseArticleFetcher {
+	return NewDatabaseArticleFetcher(db)
 }

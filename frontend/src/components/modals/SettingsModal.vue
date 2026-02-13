@@ -14,6 +14,7 @@ import RulesTab from './settings/rules/RulesTab.vue';
 import StatisticsTab from './settings/statistics/StatisticsTab.vue';
 import AboutTab from './settings/about/AboutTab.vue';
 import DiscoverAllFeedsModal from './discovery/DiscoverAllFeedsModal.vue';
+import EmailTab from './settings/EmailTab.vue';
 import {
   PhGear,
   PhSlidersHorizontal,
@@ -26,6 +27,7 @@ import {
   PhPuzzlePiece,
   PhKeyboard,
   PhChartBar,
+  PhEnvelope,
   PhInfo,
 } from '@phosphor-icons/vue';
 import type { TabName } from '@/types/settings';
@@ -190,6 +192,13 @@ function handleDiscoverAll() {
               <PhInfo :size="22" />
               <span>{{ t('setting.tab.about') }}</span>
             </button>
+            <button
+              :class="['sidebar-tab-btn', activeTab === 'email' ? 'active' : '']"
+              @click="activeTab = 'email'"
+            >
+              <PhEnvelope :size="22" />
+              <span>{{ t('setting.email.emailSettings') }}</span>
+            </button>
           </nav>
         </div>
 
@@ -274,6 +283,8 @@ function handleDiscoverAll() {
             @check-updates="handleCheckUpdates"
             @download-install-update="handleDownloadInstallUpdate"
           />
+
+          <EmailTab v-if="activeTab === 'email'" />
         </div>
       </div>
     </div>

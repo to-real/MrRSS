@@ -57,4 +57,5 @@ export type TabName =
   | 'plugins'
   | 'shortcuts'
   | 'statistics'
+  | 'email'
   | 'about';
